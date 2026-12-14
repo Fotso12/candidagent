@@ -1,4 +1,8 @@
-"""Choix du modèle de langage selon la variable d'environnement LLM_PROVIDER."""
+"""Choix du modèle de langage selon la variable d'environnement LLM_PROVIDER.
+
+Groq et Mistral sont des API distantes (rien à installer en local), Ollama fait tourner
+un modèle sur la machine.
+"""
 
 import os
 
@@ -6,8 +10,18 @@ from langchain_core.language_models.chat_models import BaseChatModel
 
 
 def get_llm() -> BaseChatModel:
-    """Renvoie un modèle de chat Ollama (par défaut) ou Mistral."""
-    provider = os.getenv("LLM_PROVIDER", "ollama").strip().lower()
+    """Renvoie un modèle de chat Groq (par défaut), Ollama ou Mistral."""
+    provider = os.getenv("LLM_PROVIDER", "groq").strip().lower()
+
+    if provider == "groq":
+        from langchain_groq import ChatGroq
+
+        if not os.getenv("GROQ_API_KEY"):
+            raise RuntimeError("GROQ_API_KEY est vide : renseigne-la dans .env")
+        return ChatGroq(
+            model=os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile"),
+            temperature=0,
+        )
 
     if provider == "ollama":
         from langchain_ollama import ChatOllama
@@ -28,4 +42,4 @@ def get_llm() -> BaseChatModel:
             temperature=0,
         )
 
-    raise ValueError(f"LLM_PROVIDER inconnu : {provider!r} (attendu : ollama ou mistral)")
+    raise ValueError(f"LLM_PROVIDER inconnu : {provider!r} (attendu : groq, ollama ou mistral)")
