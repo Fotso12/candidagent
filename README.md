@@ -8,7 +8,7 @@ Système multi-agents LangGraph (Python) qui lit une offre de stage, la compare 
 
 - [x] Socle : configuration, choix du modèle (Groq, Ollama ou Mistral), état partagé, schémas Pydantic
 - [x] Agent Extracteur : offre → exigences structurées et critères d'exclusion
-- [ ] Agent Comparateur et premier graphe
+- [x] Agent Comparateur et premier graphe (décision « offre écartée »)
 - [ ] Agents Rédacteur et Relecteur, boucle de correction
 - [ ] Validation humaine et interface Streamlit
 - [ ] Docker, CI et documentation complète
@@ -29,5 +29,20 @@ python -m candidagent.agents.extracteur data/offres/*.md
 | `groq` (défaut) | une clé gratuite sur [console.groq.com/keys](https://console.groq.com/keys) dans `GROQ_API_KEY` | rien à installer, convient à un PC modeste |
 | `ollama` | [Ollama](https://ollama.com) installé et un modèle téléchargé | gratuit et hors ligne, mais demande une machine puissante |
 | `mistral` | une clé API Mistral dans `MISTRAL_API_KEY` | |
+
+## Essayer le premier graphe
+
+```bash
+python -m candidagent.graph data/offres/01_genai_toulouse.md data/cv_exemple.md
+python -m candidagent.graph data/offres/02_data_lyon_anglais.md data/cv_exemple.md   # offre écartée
+```
+
+## Tests
+
+```bash
+pytest -q
+```
+
+Les tests n'appellent jamais un vrai modèle : `tests/fakes.py` fournit un faux modèle qui renvoie des réponses fixes.
 
 Les fichiers de `data/` sont des exemples rédigés pour la démonstration (un CV fictif et quatre offres).
