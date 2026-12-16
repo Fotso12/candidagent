@@ -4,7 +4,7 @@ import pytest
 
 from candidagent.agents.comparateur import calculer_score, verifier_analyse
 from candidagent.agents.extracteur import detecter_exclusion
-from candidagent.routes import route_apres_extraction
+from candidagent.routes import MAX_TOURS, route_apres_extraction, route_apres_relecture
 from candidagent.schemas import Analyse, Exigences
 
 
@@ -44,3 +44,17 @@ def test_comparateur_ne_peut_pas_inventer_une_competence():
     assert presentes == ["Python"]
     assert manquantes == ["LangGraph", "Docker"]
     assert calculer_score(presentes, manquantes) == 3.3
+
+
+def test_route_relecture_sans_probleme():
+    assert route_apres_relecture({"problemes": [], "tours": 0}) == "validation"
+
+
+@pytest.mark.parametrize("tours", range(1, MAX_TOURS + 1))
+def test_route_relecture_retour_redacteur(tours):
+    assert route_apres_relecture({"problemes": ["phrase"], "tours": tours}) == "redacteur"
+
+
+def test_route_relecture_boucle_bornee():
+    etat = {"problemes": ["phrase"], "tours": MAX_TOURS + 1}
+    assert route_apres_relecture(etat) == "validation"
