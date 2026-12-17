@@ -16,8 +16,13 @@ def route_apres_relecture(state: EtatCandidature) -> Literal["redacteur", "valid
     """Décision 2 : une invention a-t-elle été détectée ?
 
     Retour au rédacteur tant qu'il reste des phrases non justifiées, au plus MAX_TOURS fois.
-    Au-delà, la lettre sort avec ses problèmes affichés : l'humain tranche.
+    Au-delà, la lettre part en validation avec ses problèmes affichés : l'humain tranche.
     """
     if state.get("problemes") and state.get("tours", 0) <= MAX_TOURS:
         return "redacteur"
     return "validation"
+
+
+def route_apres_validation(state: EtatCandidature) -> Literal["redacteur", "__end__"]:
+    """Validation humaine : « ok » termine, une consigne renvoie au rédacteur."""
+    return "redacteur" if state.get("decision") == "correction" else "__end__"

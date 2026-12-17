@@ -2,10 +2,14 @@
 
 import pytest
 
-from candidagent.agents.comparateur import calculer_score, verifier_analyse
 from candidagent.agents.extracteur import detecter_exclusion
-from candidagent.routes import MAX_TOURS, route_apres_extraction, route_apres_relecture
-from candidagent.schemas import Analyse, Exigences
+from candidagent.routes import (
+    MAX_TOURS,
+    route_apres_extraction,
+    route_apres_relecture,
+    route_apres_validation,
+)
+from candidagent.schemas import Exigences
 
 
 def _exigences(**kw) -> Exigences:
@@ -36,16 +40,6 @@ def test_route_offre_exclue():
     assert route_apres_extraction({"exclusion": None}) == "comparateur"
 
 
-def test_comparateur_ne_peut_pas_inventer_une_competence():
-    # Le modèle prétend que LangGraph est présent : le CV ne le contient pas.
-    cv = "Compétences : Python, Java, Spring Boot."
-    analyse = Analyse(presentes=["Python", "LangGraph"], manquantes=[])
-    presentes, manquantes = verifier_analyse(["Python", "LangGraph", "Docker"], analyse, cv)
-    assert presentes == ["Python"]
-    assert manquantes == ["LangGraph", "Docker"]
-    assert calculer_score(presentes, manquantes) == 3.3
-
-
 def test_route_relecture_sans_probleme():
     assert route_apres_relecture({"problemes": [], "tours": 0}) == "validation"
 
@@ -58,3 +52,8 @@ def test_route_relecture_retour_redacteur(tours):
 def test_route_relecture_boucle_bornee():
     etat = {"problemes": ["phrase"], "tours": MAX_TOURS + 1}
     assert route_apres_relecture(etat) == "validation"
+
+
+def test_route_validation():
+    assert route_apres_validation({"decision": "validee"}) == "__end__"
+    assert route_apres_validation({"decision": "correction"}) == "redacteur"

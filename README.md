@@ -10,7 +10,7 @@ Système multi-agents LangGraph (Python) qui lit une offre de stage, la compare 
 - [x] Agent Extracteur : offre → exigences structurées et critères d'exclusion
 - [x] Agent Comparateur et premier graphe (décision « offre écartée »)
 - [x] Agents Rédacteur et Relecteur, boucle de correction bornée à 2 retours
-- [ ] Validation humaine et interface Streamlit
+- [x] Validation humaine (interrupt puis reprise) et interface Streamlit
 - [ ] Docker, CI et documentation complète
 
 ## Essayer l'extracteur
@@ -30,12 +30,17 @@ python -m candidagent.agents.extracteur data/offres/*.md
 | `ollama` | [Ollama](https://ollama.com) installé et un modèle téléchargé | gratuit et hors ligne, mais demande une machine puissante |
 | `mistral` | une clé API Mistral dans `MISTRAL_API_KEY` | |
 
-## Essayer le graphe
+## Lancer CandidAgent
 
 ```bash
-python -m candidagent.graph data/offres/01_genai_toulouse.md data/cv_exemple.md
-python -m candidagent.graph data/offres/02_data_lyon_anglais.md data/cv_exemple.md   # offre écartée
+pip install -e ".[dev]"
+streamlit run app/streamlit_app.py      # interface : http://localhost:8501
+# ou en ligne de commande :
+candidagent --offre data/offres/01_genai_toulouse.md --cv data/cv_exemple.md
+candidagent --offre data/offres/02_data_lyon_anglais.md --cv data/cv_exemple.md   # offre écartée
 ```
+
+Le graphe s'arrête avant toute lettre finale (`interrupt()`) : réponds « ok » pour valider, ou écris une consigne de correction, et il repart vers le rédacteur sur le même `thread_id` (`Command(resume=...)`).
 
 ## Tests
 
