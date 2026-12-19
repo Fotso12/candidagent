@@ -115,6 +115,7 @@ GitHub Actions lance `ruff` et `pytest` à chaque push.
 - La détection des compétences repose sur leur présence écrite dans le CV : une compétence réelle mais non écrite sera classée manquante, ce qui est voulu.
 - `InMemorySaver` perd les conversations au redémarrage ; un checkpointer SQLite ou Postgres serait nécessaire en production.
 - La qualité de l'extraction dépend du modèle choisi ; un petit modèle local peut mal lire une offre complexe.
+- L'offre gratuite de Groq a des limites de requêtes par minute : une erreur 429 se règle en patientant un peu ou en changeant de `GROQ_MODEL`.
 
 ## Structure
 
